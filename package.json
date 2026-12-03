@@ -1,0 +1,17 @@
+{
+  "name": "events-gallery",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @events-gallery/web dev",
+    "build": "pnpm --filter @events-gallery/web build",
+    "typecheck": "pnpm --filter @events-gallery/web typecheck",
+    "lint": "pnpm --filter @events-gallery/web lint",
+    "test": "pnpm --filter @events-gallery/web test",
+    "test:e2e": "pnpm --filter @events-gallery/web test:e2e"
+  }
+}
