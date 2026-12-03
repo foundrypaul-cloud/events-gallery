@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "status": "research-only",
+  "enabled": false,
+  "runtime": null,
+  "model": null,
+  "roles": [
+    {
+      "name": "evidence-researcher",
+      "output": "source-backed claim register"
+    },
+    {
+      "name": "media-capability-analyst",
+      "output": "API feasibility matrix"
+    },
+    {
+      "name": "privacy-reviewer",
+      "output": "consent and threat review"
+    },
+    {
+      "name": "architecture-reviewer",
+      "output": "alternatives and tradeoffs"
+    }
+  ],
+  "allowedTools": [],
+  "realMediaAllowed": false,
+  "sideEffectsAllowed": false
+}

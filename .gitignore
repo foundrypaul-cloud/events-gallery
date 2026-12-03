@@ -1,0 +1,31 @@
+# Local secrets and private research
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+service-account*.json
+client_secret*.json
+*token*.json
+.private/
+.local/
+media/
+photos/
+exports/
+embeddings/
+*.sqlite*
+# Tool-local configuration
+.mcp.local.json
+.vscode/settings.local.json
+.gemini/settings.local.json
+# Build/cache
+node_modules/
+.next/
+dist/
+coverage/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
