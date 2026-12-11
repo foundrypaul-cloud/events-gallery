@@ -14,7 +14,9 @@
     "@events-gallery/media-core": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@events-gallery/google-drive": "workspace:*",
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
@@ -27,6 +29,7 @@
     "@playwright/test": "^1.58.0",
     "@axe-core/playwright": "^4.11.0",
     "tailwindcss": "^4.1.0",
-    "@tailwindcss/postcss": "^4.1.0"
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/qrcode": "^1.5.5"
   }
 }
