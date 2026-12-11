@@ -15,7 +15,7 @@ export function WeddingGallery(){
  const [source,setSource]=useState(ROOT),[ready,setReady]=useState(false),[grant,setGrant]=useState<{token:string;root:Root;expires:number;key:number}|null>(null),[error,setError]=useState(""),[connecting,setConnecting]=useState(false);
  const pending=useRef(0), tokenRef=useRef("");
  const [qr,setQR]=useState(""),[shareError,setShareError]=useState(""),[includeSource,setIncludeSource]=useState(false);
- useEffect(()=>{const raw=new URLSearchParams(location.hash.slice(1)).get("folder");if(raw){try{const link=driveLink(parseRoot(raw),true);setSource(link);}catch{/* Ignore invalid invitation */}history.replaceState(null,"",location.pathname+location.search);}},[]);
+ useEffect(()=>{let active=true;queueMicrotask(()=>{if(!active)return;const raw=new URLSearchParams(location.hash.slice(1)).get("folder");if(raw){try{const link=driveLink(parseRoot(raw),true);setSource(link);}catch{/* Ignore invalid invitation */}history.replaceState(null,"",location.pathname+location.search);}});return()=>{active=false;};},[]);
  function disconnect(revoke=false){pending.current++;setConnecting(false);const token=tokenRef.current;tokenRef.current="";setGrant(null);setError("");if(revoke&&token)(window as GoogleWindow).google?.accounts.oauth2.revoke(token,()=>{});}
  useEffect(()=>{if(!grant)return;const timer=setTimeout(()=>{tokenRef.current="";setGrant(null);setError("Google access expired. Reconnect to continue.");},Math.max(0,grant.expires-Date.now()));return()=>clearTimeout(timer);},[grant]);
  function connect(){
