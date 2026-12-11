@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {useEffect,useMemo,useRef,useState} from "react";
 import type {Media,Album} from "@events-gallery/media-core";
 import {DEMO_SCOPE,syntheticProvider,filterMedia,groupByDay} from "@events-gallery/media-core";
@@ -53,7 +54,7 @@ export function Gallery(){
  <nav aria-label="Gallery navigation">{tabs.map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>switchTab(t)}><span aria-hidden="true">{t==="Photos"?"▦":t==="Albums"?"▤":"☆"}</span>{t}</button>)}</nav>
  <div className="sidebar-note"><span className="dot"/> Synthetic workspace <small>Private-first · Local preview</small></div></aside>
  <div className="workspace">
- <header className="topbar"><div className="mobile-brand"><span aria-hidden="true">◈</span> Events Gallery</div><label className="search"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={e=>{setQuery(e.target.value);if(tab==="Albums")setTab("Photos");}} placeholder="Search your gallery" aria-label="Search photos"/></label><a className="outline" href="/drive/">Wedding gallery ↗</a><span className="account" title="Synthetic demo, no Google connection">Demo</span></header>
+ <header className="topbar"><div className="mobile-brand"><span aria-hidden="true">◈</span> Events Gallery</div><label className="search"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={e=>{setQuery(e.target.value);if(tab==="Albums")setTab("Photos");}} placeholder="Search your gallery" aria-label="Search photos"/></label><Link className="outline" href="/">Wedding gallery ↗</Link><span className="account" title="Synthetic demo, no Google connection">Demo</span></header>
  <main id="main" className="content" tabIndex={-1}>
  <div className="notice"><span className="dot"/> Development preview · All artwork is synthetic. Google is not connected.</div>
  <div className="heading"><div><p className="eyebrow">YOUR COLLECTION</p><h1>{album?albums.find(a=>a.id===album)?.title??"Album":tab}</h1><p className="subtitle">{tab==="Albums"?"Gather the moments that belong together.":tab==="Favourites"?"The moments you keep close.":"Every little moment, in one place."}</p></div>{album&&<button className="outline" onClick={()=>switchTab("Albums")}>All albums</button>}</div>

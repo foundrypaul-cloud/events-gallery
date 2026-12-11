@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 test("search, view and persist favourites",async({page})=>{
- await page.goto("/");
+ await page.goto("/demo/");
  await expect(page.getByRole("status")).toHaveText("24 photos");
  await page.getByRole("searchbox",{name:"Search photos"}).fill("Golden hour");
  await expect(page.getByRole("status")).toHaveText("2 photos");
@@ -16,7 +16,7 @@ test("search, view and persist favourites",async({page})=>{
  await expect(page.getByRole("status")).toHaveText("1 photo");
 });
 test("albums and accessible core route",async({page})=>{
- await page.goto("/");
+ await page.goto("/demo/");
  await expect(page.getByRole("status")).toHaveText("24 photos");
  await page.getByRole("button",{name:"Albums",exact:true}).click();
  await page.getByRole("button",{name:/A celebration/}).click();
