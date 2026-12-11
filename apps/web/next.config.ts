@@ -1,3 +1,1 @@
-import type {NextConfig} from "next";
-const config:NextConfig={output:"export",transpilePackages:["@events-gallery/media-core"],images:{unoptimized:true},poweredByHeader:false};
-export default config;
+import type {NextConfig} from "next";const config:NextConfig={output:"export",trailingSlash:true,transpilePackages:["@events-gallery/media-core","@events-gallery/google-drive"],images:{unoptimized:true},poweredByHeader:false};export default config;
