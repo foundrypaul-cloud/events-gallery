@@ -30,15 +30,15 @@ export class DriveSession{
  private folders=new Set<string>();
  private controller=new AbortController();
  private closed=false;
- constructor(private token:string,private root:Root,private request:typeof fetch=fetch){}
+ constructor(private token:string,private root:Root,private request:typeof fetch=fetch,private mode:"oauth"|"public"="oauth"){}
  close(){this.closed=true;this.controller.abort();this.known.clear();this.folders.clear();this.token="";}
  private async get(path:string,params:Record<string,string>,keys:Root[]=[]):Promise<Response>{
   if(this.closed||!this.token)throw new Error("Disconnected");
   const u=new URL("https://www.googleapis.com/drive/v3/"+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
-  const headers:Record<string,string>={Authorization:"Bearer "+this.token};
+  const headers:Record<string,string>={};if(this.mode==="public"){u.searchParams.set("key",this.token);}else headers.Authorization="Bearer "+this.token;
   const resourceKeys=[this.root,...keys].filter(k=>k.resourceKey&&safeId(k.id)&&safeId(k.resourceKey)).map(k=>k.id+"/"+k.resourceKey);
   if(resourceKeys.length)headers["X-Goog-Drive-Resource-Keys"]=[...new Set(resourceKeys)].join(",");
-  const res=await this.request(u,{headers,signal:this.controller.signal,cache:"no-store",redirect:"error",referrerPolicy:"no-referrer"});
+  const res=await this.request(u,{headers,signal:this.controller.signal,cache:"no-store",redirect:"error",credentials:"omit",referrerPolicy:this.mode==="public"?"strict-origin":"no-referrer"});
   if(!res.ok)throw new DriveError(res.status);return res;
  }
  private async metadata(item:Root):Promise<DriveItem>{if(!safeId(item.id))throw new Error("Invalid identifier");return (await this.get("files/"+item.id,{fields:FIELDS,supportsAllDrives:"true"},[item])).json();}
