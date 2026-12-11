@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import Script from "next/script";
+import Link from "next/link";
 import QRCode from "qrcode";
 import {DriveSession,DriveError,READ_SCOPE,parseRoot,driveLink,isFolder,matches} from "@events-gallery/google-drive";
 import type {DriveItem,Root,Entry} from "@events-gallery/google-drive";
@@ -31,7 +32,7 @@ export function WeddingGallery(){
  async function share(){const url=new URL("/drive/",location.origin).toString();try{if(navigator.share){await navigator.share({title:"Events Gallery",text:"Open the wedding gallery. Google Drive access is required.",url});}else{await navigator.clipboard.writeText(url);setShareError("Gallery link copied.");}}catch(e){if(!(e instanceof DOMException&&e.name==="AbortError"))setShareError("Sharing unavailable. Copy the address from your browser.");}}
  let fallback:string|undefined;try{fallback=driveLink(parseRoot(source),true);}catch{/* No configured source */}
  return <main className="content drive-page"><Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={()=>setReady(true)} onError={()=>setError("Google sign-in script could not load.")}/>
- <a href="/" className="outline">← Demo gallery</a><div className="heading drive-heading"><div><p className="eyebrow">PAUL FOUNDRY · PRIVATE EVENT COLLECTION</p><h1>Wedding memories</h1><p className="subtitle">From Ashirwad to Reception — browse the albums shared by your photographer.</p></div></div>
+ <Link href="/" className="outline">← Demo gallery</Link><div className="heading drive-heading"><div><p className="eyebrow">PAUL FOUNDRY · PRIVATE EVENT COLLECTION</p><h1>Wedding memories</h1><p className="subtitle">From Ashirwad to Reception — browse the albums shared by your photographer.</p></div></div>
  <section className="drive-panel"><h2>Open your collection</h2><p>Sign in with a Google account that already has permission to the wedding folder. Events Gallery never grants or changes Drive access.</p>
  {!grant&&<><label htmlFor="source">Google Drive folder link</label><input id="source" value={source} onChange={e=>setSource(e.target.value)} placeholder="https://drive.google.com/drive/folders/…" autoComplete="off"/><div className="drive-actions"><button className="outline primary" disabled={!CLIENT||!ENABLED||!ready||connecting} onClick={connect}>{connecting?"Connecting…":"Connect Google account"}</button>{fallback&&<a className="outline" href={fallback} target="_blank" rel="noreferrer">Open directly in Google Drive ↗</a>}</div>{(!CLIENT||!ENABLED)&&<p role="status">Integrated browsing is disabled pending Google OAuth setup and approval. You can still open the collection directly in Drive.</p>}</>}
  {grant&&<div className="drive-actions"><button className="outline" onClick={()=>disconnect()}>Disconnect / switch account</button><button className="outline" onClick={()=>disconnect(true)}>Revoke Google access</button></div>}
@@ -63,13 +64,13 @@ function Connected({grant,expired}:{grant:{token:string;root:Root};expired:()=>v
  <p role="status">{loading?"Loading…":visible.length+" visible items"} {indexNote}</p>{error&&<p role="alert">{error}</p>}
  <div className="drive-items">{visible.map(item=><button key={item.id} className="drive-item" disabled={loading} onClick={()=>isFolder(item)?void navigate([...crumbs,item]):setSelected(item)}><span aria-hidden="true">{isFolder(item)?"▤":item.mimeType.startsWith("video/")?"▷":"▧"}</span><strong>{item.name}</strong><small>{isFolder(item)?"Album":item.mimeType.startsWith("video/")?"Video":"Photo"}{"path" in item&&typeof item.path==="string"?" · "+item.path:""}</small></button>)}</div>
  {!loading&&!visible.length&&<p>No matching accessible items. Check the album or load more.</p>}{!index&&next&&<button className="outline" disabled={loading} onClick={()=>void navigate(crumbs,true)}>Load more</button>}
- {selected&&session.current&&<MediaDetail key={selected.id} session={session.current} item={selected} close={()=>setSelected(null)} expired={()=>expiry.current()}/>}
+ {selected&&<MediaDetail key={selected.id} loadBlob={()=>{const s=session.current;if(!s)throw new Error("Disconnected");return s.blob(selected.id);}} item={selected} close={()=>setSelected(null)} expired={()=>expiry.current()}/>}
  </section>;
 }
-function MediaDetail({session,item,close,expired}:{session:DriveSession;item:DriveItem;close:()=>void;expired:()=>void}){
+function MediaDetail({loadBlob,item,close,expired}:{loadBlob:()=>Promise<Blob>;item:DriveItem;close:()=>void;expired:()=>void}){
  const [url,setURL]=useState(""),[file,setFile]=useState<File|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(false);const life=useRef(true),objectURL=useRef("");
  useEffect(()=>{life.current=true;return()=>{life.current=false;if(objectURL.current)URL.revokeObjectURL(objectURL.current);};},[]);
- async function load(){if(loading||file)return;setLoading(true);setError("");try{const blob=await session.blob(item.id);if(!life.current)return;const f=new File([blob],item.name.replace(/[\/\\]/g,"_"),{type:blob.type});const u=URL.createObjectURL(f);objectURL.current=u;setURL(u);setFile(f);}catch(e){if(life.current){if(e instanceof DriveError&&e.status===401)expired();else setError(errorMessage(e));}}finally{if(life.current)setLoading(false);}}
+ async function load(){if(loading||file)return;setLoading(true);setError("");try{const blob=await loadBlob();if(!life.current)return;const f=new File([blob],item.name.replace(/[\/\\]/g,"_"),{type:blob.type});const u=URL.createObjectURL(f);objectURL.current=u;setURL(u);setFile(f);}catch(e){if(life.current){if(e instanceof DriveError&&e.status===401)expired();else setError(errorMessage(e));}}finally{if(life.current)setLoading(false);}}
  async function share(){if(!file)return;try{if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file]});}else setError("File sharing is not available here. Download it and share from your phone.");}catch(e){if(!(e instanceof DOMException&&e.name==="AbortError"))setError("Could not share file. Download instead.");}}
  return <div className="drive-detail" role="region" aria-label="Selected media"><div className="drive-actions"><strong>{item.name}</strong><button className="outline" onClick={close}>Close</button></div>
  {url&&(item.mimeType.startsWith("video/")?<video src={url} controls playsInline preload="metadata"/>:<img src={url} alt={item.name}/>)}{!url&&<p>Preview only when explicitly requested (up to 32 MiB). Larger files and unsupported formats open in the original Drive viewer.</p>}
