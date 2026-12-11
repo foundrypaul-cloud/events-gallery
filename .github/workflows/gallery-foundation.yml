@@ -1,0 +1,27 @@
+name: Gallery foundation
+on:
+  pull_request:
+    paths: ['apps/**','packages/**','package.json','pnpm-workspace.yaml','pnpm-lock.yaml','.github/workflows/gallery-foundation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --global pnpm@10.34.9
+      - name: Install (bootstrap; require frozen lockfile after first lockfile commit)
+        run: pnpm install --no-frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm --filter @events-gallery/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - name: Verify static export
+        run: test -f apps/web/out/index.html
