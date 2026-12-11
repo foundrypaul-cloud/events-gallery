@@ -1,2 +1,1 @@
-import {Gallery} from "./gallery";
-export default function Page(){return <Gallery/>;}
+import {WeddingGallery} from "./drive/wedding-gallery";import "./drive/styles.css";export default function Page(){return <WeddingGallery/>;}
